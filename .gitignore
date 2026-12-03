@@ -1,0 +1,15 @@
+# Compilación
+build/
+
+# Clave de firma y su contraseña: nunca se suben
+keystore/
+*.jks
+*.keystore
+
+# Librerías descargadas (ver README)
+libs/*.jar
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

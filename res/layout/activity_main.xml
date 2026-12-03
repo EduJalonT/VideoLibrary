@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Cabecera -->
+        <LinearLayout
+            android:id="@+id/header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:animateLayoutChanges="true"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:id="@+id/title_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="72dp"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btn_nav"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:contentDescription="Menú"
+                    android:src="@drawable/ic_menu"
+                    android:stateListAnimator="@animator/press_scale"
+                    android:tint="@color/on_surface" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif"
+                        android:letterSpacing="-0.02"
+                        android:maxLines="1"
+                        android:text="Vídeo"
+                        android:textColor="@color/on_surface"
+                        android:textFontWeight="800"
+                        android:textSize="34sp" />
+
+                    <TextView
+                        android:id="@+id/subtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="middle"
+                        android:maxLines="1"
+                        android:textColor="@color/on_surface_variant"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btn_action"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_icon_btn_primary"
+                    android:stateListAnimator="@animator/press_scale"
+                    android:tint="@color/on_primary_container"
+                    android:visibility="gone" />
+
+                <ImageButton
+                    android:id="@+id/btn_view"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:contentDescription="Cambiar vista"
+                    android:src="@drawable/ic_grid"
+                    android:stateListAnimator="@animator/press_scale"
+                    android:tint="@color/on_surface" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/sel_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="72dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageButton
+                    android:id="@+id/btn_close"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:contentDescription="Cancelar selección"
+                    android:src="@drawable/ic_close"
+                    android:tint="@color/on_surface" />
+
+                <TextView
+                    android:id="@+id/sel_count"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif"
+                    android:textColor="@color/on_surface"
+                    android:textFontWeight="700"
+                    android:textSize="26sp" />
+
+                <ImageButton
+                    android:id="@+id/btn_select_all"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_icon_btn"
+                    android:contentDescription="Seleccionar todo"
+                    android:src="@drawable/ic_select_all"
+                    android:tint="@color/on_surface" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/search"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_search"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="14dp"
+                android:drawableTint="@color/on_surface_variant"
+                android:hint="Buscar vídeos"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:singleLine="true"
+                android:textColor="@color/on_surface"
+                android:textColorHint="@color/on_surface_variant"
+                android:textSize="16sp" />
+
+            <FrameLayout
+                android:id="@+id/tabs"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_pill_group"
+                android:padding="4dp">
+
+                <View
+                    android:id="@+id/tab_indicator"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_pill_indicator" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tab_videos"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_btn"
+                        android:drawableStart="@drawable/ic_video_library"
+                        android:drawablePadding="8dp"
+                        android:gravity="center"
+                        android:paddingStart="24dp"
+                        android:paddingEnd="24dp"
+                        android:text="Vídeos"
+                        android:textFontWeight="600"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tab_folders"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_pill_btn"
+                        android:drawableStart="@drawable/ic_folder"
+                        android:drawablePadding="8dp"
+                        android:gravity="center"
+                        android:paddingStart="24dp"
+                        android:paddingEnd="24dp"
+                        android:text="Carpetas"
+                        android:textFontWeight="600"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <HorizontalScrollView
+                android:id="@+id/chips_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView android:id="@+id/chip_date" style="@style/Chip" android:text="Fecha" />
+                    <TextView android:id="@+id/chip_title" style="@style/Chip" android:text="Título" />
+                    <TextView android:id="@+id/chip_size" style="@style/Chip" android:text="Tamaño" />
+                    <TextView android:id="@+id/chip_order" style="@style/Chip" android:drawablePadding="6dp" android:text="Descendente" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <GridView
+                android:id="@+id/grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:drawSelectorOnTop="false"
+                android:listSelector="@android:color/transparent"
+                android:overScrollMode="ifContentScrolls"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:scrollbarStyle="outsideOverlay" />
+
+            <ImageView
+                android:id="@+id/loading"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center"
+                android:src="@drawable/bg_cookie"
+                android:tint="@color/primary"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:background="@drawable/bg_cookie">
+
+                    <ImageView
+                        android:id="@+id/empty_icon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_video_library"
+                        android:tint="@color/on_tertiary_container" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/empty_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="17sp" />
+
+                <TextView
+                    android:id="@+id/empty_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_button"
+                    android:gravity="center"
+                    android:paddingStart="28dp"
+                    android:paddingEnd="28dp"
+                    android:stateListAnimator="@animator/press_scale"
+                    android:textColor="@color/on_primary"
+                    android:textFontWeight="600"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Barra de herramientas flotante -->
+    <LinearLayout
+        android:id="@+id/toolbar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:background="@drawable/bg_toolbar"
+        android:elevation="6dp"
+        android:orientation="horizontal"
+        android:padding="6dp"
+        android:visibility="gone">
+
+        <ImageButton android:id="@+id/tb_play" style="@style/ToolbarButton" android:contentDescription="Reproducir selección" android:src="@drawable/ic_play" />
+        <ImageButton android:id="@+id/tb_playlist" style="@style/ToolbarButton" android:contentDescription="Añadir a una lista" android:src="@drawable/ic_playlist_add" />
+        <ImageButton android:id="@+id/tb_share" style="@style/ToolbarButton" android:contentDescription="Compartir" android:src="@drawable/ic_share" />
+        <ImageButton android:id="@+id/tb_more" style="@style/ToolbarButton" android:contentDescription="Más opciones" android:src="@drawable/ic_more" />
+        <ImageButton android:id="@+id/tb_delete" style="@style/ToolbarButton" android:contentDescription="Eliminar" android:src="@drawable/ic_delete" />
+    </LinearLayout>
+
+    <!-- Menú lateral (navigation drawer) -->
+    <View
+        android:id="@+id/scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@color/scrim"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/drawer"
+        android:layout_width="320dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@drawable/bg_drawer"
+        android:elevation="2dp"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/drawer_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
+    </ScrollView>
+</FrameLayout>
