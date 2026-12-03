@@ -38,9 +38,11 @@ Desde la versión 8.0 la app se actualiza sola desde GitHub:
 1. Al abrirla (una vez al día) busca la última release. También puedes ir a **Ajustes → Buscar
    actualizaciones**.
 2. Si hay una versión nueva, pulsa **Actualizar**. Se descarga el APK con una barra de progreso.
-3. La primera vez Android pide permitir que Vídeo instale apps: activa **Permitir de esta fuente**,
-   vuelve y pulsa otra vez **Actualizar**.
-4. Confirma la instalación. Los datos se conservan.
+3. La primera vez Android pide permitir que Vídeo instale apps: activa el interruptor (en Samsung,
+   **Conceder permiso**; en otros, **Permitir de esta fuente**) y vuelve. La actualización sigue sola.
+4. Confirma la instalación. Puede aparecer Google Play Protect, porque la app no viene de Play Store:
+   **Analizar app** la envía a Google para revisarla; en **Más detalles** está **Instalar sin analizar**.
+   Los datos se conservan.
 
 Solo se instala un APK firmado con la misma clave que la app que ya tienes. A mano también vale: instala
 el APK nuevo encima del anterior.

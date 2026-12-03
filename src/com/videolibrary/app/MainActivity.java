@@ -208,6 +208,7 @@ public class MainActivity extends Activity {
         if (hasMediaPermission()) reloadLibrary(false);
         int k = top().kind;
         if (k == K_FILES || k == K_WATCHED || k == K_PLAYLIST) render(false);
+        Updater.resumePending(this);
     }
 
     @Override

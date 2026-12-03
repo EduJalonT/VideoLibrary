@@ -89,7 +89,7 @@ final class Updater {
 
     private static void offer(final Activity a, final Release r, String cur, boolean silent) {
         String size = r.apkSize > 0 ? " · " + android.text.format.Formatter.formatShortFileSize(a, r.apkSize) : "";
-        String notes = r.notes == null ? "" : r.notes.trim();
+        String notes = plainText(r.notes);
         if (notes.length() > 1500) notes = notes.substring(0, 1500) + "…";
         AlertDialog.Builder b = new AlertDialog.Builder(a)
                 .setTitle("Vídeo " + clean(r.tag) + " disponible")
@@ -99,6 +99,35 @@ final class Updater {
         if (silent) b.setNeutralButton("Omitir esta versión",
                 (d, w) -> new Prefs(a).put("updSkip", r.tag));
         b.show();
+    }
+
+    /** Notas de la release en texto limpio: sin #, **, *, `, enlaces Markdown ni saltos de línea de ajuste. */
+    static String plainText(String md) {
+        if (md == null) return "";
+        StringBuilder out = new StringBuilder();
+        String[] lines = md.replace("\r", "").split("\n");
+        for (String line : lines) {
+            String l = line.trim();
+            if (l.isEmpty()) {
+                if (out.length() > 0 && !out.toString().endsWith("\n\n")) out.append(out.toString().endsWith("\n") ? "\n" : "\n\n");
+                continue;
+            }
+            boolean heading = l.startsWith("#");
+            boolean bullet = l.startsWith("- ") || l.startsWith("* ");
+            l = l.replaceFirst("^#+\\s*", "").replaceFirst("^[-*]\\s+", "");
+            l = l.replaceAll("\\[([^\\]]+)]\\([^)]*\\)", "$1")   // [texto](url) → texto
+                    .replace("**", "").replace("__", "").replace("`", "")
+                    .replaceAll("(^|\\s)\\*([^*]+)\\*", "$1$2");
+            if (heading || bullet) {
+                if (out.length() > 0 && !out.toString().endsWith("\n")) out.append('\n');
+                out.append(bullet ? "• " : "").append(l).append('\n');
+            } else {
+                // línea de párrafo: se une con la anterior si esta no acabó en salto
+                if (out.length() > 0 && !out.toString().endsWith("\n")) out.append(' ');
+                out.append(l);
+            }
+        }
+        return out.toString().trim();
     }
 
     static Release fetchLatest() throws Exception {
@@ -174,6 +203,17 @@ final class Updater {
 
     // ------------------------------------------------------------ instalación
 
+    /** Actualización a la espera de que el usuario conceda el permiso de instalar apps. */
+    private static Release pending;
+
+    /** Llamar en onResume: si el usuario vuelve del ajuste con el permiso concedido, sigue sola. */
+    static void resumePending(Activity a) {
+        Release r = pending;
+        if (r == null) return;
+        pending = null;
+        if (a.getPackageManager().canRequestPackageInstalls()) install(a, r);
+    }
+
     static void install(final Activity a, final Release r) {
         if (r.apkUrl == null) {
             new AlertDialog.Builder(a).setTitle("Sin APK")
@@ -185,8 +225,10 @@ final class Updater {
         if (!a.getPackageManager().canRequestPackageInstalls()) {
             new AlertDialog.Builder(a).setTitle("Permitir actualizaciones")
                     .setMessage("Para instalar la versión nueva, Android tiene que permitir que Vídeo instale apps. "
-                            + "Activa «Permitir de esta fuente», vuelve y pulsa de nuevo «Actualizar».")
+                            + "Activa el interruptor («Conceder permiso» o «Permitir de esta fuente») y vuelve: "
+                            + "la actualización seguirá sola.")
                     .setPositiveButton("Abrir ajustes", (d, w) -> {
+                        pending = r;
                         try {
                             a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                     Uri.parse("package:" + a.getPackageName())));

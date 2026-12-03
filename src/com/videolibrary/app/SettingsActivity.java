@@ -139,6 +139,7 @@ public class SettingsActivity extends Activity {
                     ? "Concedido · explorador y subtítulos automáticos activos"
                     : "No concedido · toca para permitirlo");
         }
+        Updater.resumePending(this);
     }
 
     private static final int REQ_EXPORT = 41, REQ_IMPORT = 42;
