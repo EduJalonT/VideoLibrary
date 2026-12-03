@@ -2,7 +2,7 @@
 
 ## 1. Instalar
 
-1. Descarga `Vídeo.apk` de la última release en el teléfono o la tablet (Android 13 o superior).
+1. Descarga `Video.apk` de la última release en el teléfono o la tablet (Android 13 o superior).
 2. Ábrelo. Android pedirá permitir instalar apps desde esa fuente (el navegador o Mis archivos).
 3. Si ya tenías una versión anterior firmada con la misma clave, se instala encima y conserva tus datos.
 

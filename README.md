@@ -50,7 +50,7 @@ Los vídeos de las capturas son los tráilers de *Big Buck Bunny* y *Sintel*, de
 
 ## Instalar
 
-Descarga `Vídeo.apk` de la última [release](../../releases) e instálalo en el teléfono (Android pedirá
+Descarga `Video.apk` de la última [release](../../releases) e instálalo en el teléfono (Android pedirá
 permitir instalar apps de esa fuente). O compílalo tú (abajo). Después, la propia app te avisa de las
 versiones nuevas.
 Ver [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) para los permisos y la configuración de la red.
