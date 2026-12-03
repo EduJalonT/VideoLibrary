@@ -109,13 +109,14 @@ public class SettingsActivity extends Activity {
                 v -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT));
 
+        String ver = Updater.currentVersion(this);
+        group("Actualizaciones");
+        toggle("Buscar al abrir la app", "Una vez al día, en las versiones publicadas en GitHub", "autoUpdate", true);
+        action("Buscar actualizaciones", "Tienes la versión " + ver, v -> Updater.check(this, false));
+
         group("Acerca de");
-        String ver = "";
-        try {
-            ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (Exception ignored) {
-        }
         action("Vídeo " + ver, getPackageName(), null);
+        action("Proyecto en GitHub", "github.com/" + Updater.REPO, v -> Updater.openPage(this));
 
         scroll.setOnApplyWindowInsetsListener((v, ins) -> {
             Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());

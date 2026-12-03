@@ -7,7 +7,7 @@ Reproductor y biblioteca de vídeos para teléfonos y tablets con **Android 13 o
 que tengas en el NAS por **SMB** o **UPnP/DLNA** (Plex incluido) y lo envía a la TV con **Chromecast**.
 Además, puede seguir sonando con la pantalla apagada.
 
-> Versión **7.0**. Probada en un Galaxy A34 5G (Android 14). El diseño de tablet se ha probado
+> Versión **8.0**. Probada en un Galaxy A34 5G (Android 14). El diseño de tablet se ha probado
 > simulando la pantalla de una Galaxy Tab S6 Lite en el mismo teléfono. Consulta
 > [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) antes de instalarla.
 >
@@ -45,12 +45,14 @@ Los vídeos de las capturas son los tráilers de *Big Buck Bunny* y *Sintel*, de
 | Pósters y sinopsis | **Ajustes → Pósters y sinopsis** con tu propia clave de [TMDb](https://www.themoviedb.org). Sin clave no se envía nada. Los resultados se guardan para no repetir búsquedas |
 | Copia de seguridad | **Ajustes → Copia de seguridad**: exporta y restaura en un archivo JSON las posiciones, el historial, las listas, los accesos directos y los equipos. Las contraseñas y la clave de TMDb no se incluyen. Restaurar añade sin duplicar |
 | Gestión de archivos | Al seleccionar vídeos de la biblioteca se pueden renombrar, mover, copiar, compartir, enviar a la papelera, ver sus detalles y marcarlos como vistos o no vistos |
+| Actualizaciones | **Ajustes → Actualizaciones**. La app consulta una vez al día las [releases](../../releases) de este repositorio y avisa si hay una versión nueva. Con **Actualizar** descarga el APK y Android pide confirmar la instalación. Se puede desactivar o buscar a mano |
 | Tablet | En pantallas grandes la cuadrícula se adapta, el menú lateral queda fijo y los ajustes se centran |
 
 ## Instalar
 
 Descarga `Videos.apk` de la última [release](../../releases) e instálalo en el teléfono (Android pedirá
-permitir instalar apps de esa fuente). O compílalo tú (abajo).
+permitir instalar apps de esa fuente). O compílalo tú (abajo). Después, la propia app te avisa de las
+versiones nuevas.
 Ver [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) para los permisos y la configuración de la red.
 
 ## Compilar

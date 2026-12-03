@@ -1,6 +1,6 @@
 # Problemas conocidos
 
-Versión 7.0.
+Versión 8.0.
 
 ## Reproducción
 
@@ -30,6 +30,12 @@ Versión 7.0.
 ## Descargas
 
 - Sin permiso de notificaciones la descarga funciona, pero no se ve el progreso.
+
+## Actualizaciones
+
+- Las versiones 7.0 y anteriores no traen el actualizador: hay que instalar la 8.0 a mano una vez.
+- GitHub limita las consultas sin cuenta a 60 por hora y por IP. Si se supera, la búsqueda falla y se
+  reintenta al día siguiente.
 
 ## Firma
 

@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
 
         if (hasMediaPermission()) reloadLibrary(true);
         else askPermission();
+        if (savedInstanceState == null) Updater.autoCheck(this);
     }
 
     @Override

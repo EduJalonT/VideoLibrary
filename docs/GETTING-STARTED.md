@@ -33,5 +33,14 @@
 
 ## Actualizar
 
-Instala el APK nuevo encima del anterior. Los datos se conservan si las dos versiones están firmadas con
-la misma clave.
+Desde la versión 8.0 la app se actualiza sola desde GitHub:
+
+1. Al abrirla (una vez al día) busca la última release. También puedes ir a **Ajustes → Buscar
+   actualizaciones**.
+2. Si hay una versión nueva, pulsa **Actualizar**. Se descarga el APK con una barra de progreso.
+3. La primera vez Android pide permitir que Vídeo instale apps: activa **Permitir de esta fuente**,
+   vuelve y pulsa otra vez **Actualizar**.
+4. Confirma la instalación. Los datos se conservan.
+
+Solo se instala un APK firmado con la misma clave que la app que ya tienes. A mano también vale: instala
+el APK nuevo encima del anterior.

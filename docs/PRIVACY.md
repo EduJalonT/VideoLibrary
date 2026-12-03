@@ -17,6 +17,7 @@ Vídeo no tiene cuentas, anuncios ni analíticas. No envía nada a ningún servi
 |---|---|---|
 | Al explorar la red | Equipos de tu red local | Peticiones SMB, UPnP/DLNA y mDNS |
 | Al enviar a la TV | El Chromecast elegido | La dirección local del vídeo y su título |
+| Al buscar actualizaciones (una vez al día, desactivable) | api.github.com y github.com | Nada tuyo: solo se pide la última versión publicada y, si aceptas, se descarga el APK |
 | Solo con tu clave de TMDb | api.themoviedb.org e image.tmdb.org | El título y el año de tus películas y series |
 
 ## Copia de seguridad
