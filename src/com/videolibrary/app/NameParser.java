@@ -84,6 +84,62 @@ final class NameParser {
         return info;
     }
 
+    private static final Pattern SEASON_DIR = Pattern.compile("(?i)^(?:temporada|season|series|s)\\s*(\\d{1,2})$");
+    private static final Pattern NUMBER = Pattern.compile("(?<![\\dx])(\\d{1,3})(?![\\dp])");
+
+    /**
+     * Clasifica un vídeo de una biblioteca del NAS según su nombre y las carpetas que lo contienen (rel, relativa
+     * a la biblioteca). En películas entiende «Película (2010).mkv» y «Película (2010)/archivo.mkv»; en series
+     * manda la carpeta de la serie, como en Plex. libKind es MOVIE o EPISODE.
+     */
+    static Info parseNas(String name, String rel, int libKind) {
+        String[] segs = rel == null || rel.isEmpty() ? new String[0] : rel.split("/");
+        String parent = segs.length > 0 ? segs[segs.length - 1] : "";
+        Info f = parse(name, 0, rel);
+
+        if (libKind == EPISODE) {
+            String show = segs.length > 0 && !SEASON_DIR.matcher(segs[0].trim()).matches() ? folderTitle(segs[0]) : "";
+            if (f.kind == EPISODE) {
+                if (!show.isEmpty()) f.title = show;
+                return f;
+            }
+            Info e = new Info();
+            e.kind = EPISODE;
+            e.title = !show.isEmpty() ? show : clean(stripExt(name));
+            e.season = 1;
+            for (String s : segs) {
+                Matcher sm = SEASON_DIR.matcher(s.trim());
+                if (sm.matches()) e.season = parseInt(sm.group(1));
+            }
+            Matcher nm = NUMBER.matcher(stripExt(name));
+            if (nm.find()) e.episode = parseInt(nm.group(1));
+            return e;
+        }
+
+        if (f.kind == EPISODE) return f; // una serie metida entre las películas
+        if (!parent.isEmpty() && (f.kind != MOVIE || f.year == 0)) {
+            Info d = parse(parent + ".dir", 0, null);
+            if (d.kind == MOVIE && d.year > 0) return d;
+        }
+        if (f.kind == MOVIE) return f;
+        Info m = new Info();
+        m.kind = MOVIE;
+        m.title = clean(stripExt(name));
+        if (m.title.isEmpty()) m.title = stripExt(name);
+        return m;
+    }
+
+    private static String folderTitle(String folder) {
+        Info d = parse(folder + ".dir", 0, null);
+        String t = d.kind == MOVIE ? d.title : clean(folder);
+        return t.isEmpty() ? folder : t;
+    }
+
+    private static String stripExt(String n) {
+        int dot = n.lastIndexOf('.');
+        return dot > 0 ? n.substring(0, dot) : n;
+    }
+
     /** Limpia un nombre: separadores, etiquetas de calidad, corchetes… */
     static String clean(String s) {
         if (s == null) return "";

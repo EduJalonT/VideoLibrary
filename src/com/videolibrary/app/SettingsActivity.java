@@ -94,6 +94,11 @@ public class SettingsActivity extends Activity {
                         })
                         .setNegativeButton("Cancelar", null).show());
 
+        group("Bibliotecas del NAS");
+        nasCard = currentCard;
+        buildNas();
+        NasLibrary.listeners.add(nasListener);
+
         group("Pósters y sinopsis");
         toggle("Mostrar pósters", "En Películas y Series, desde TMDb", "posters", true);
         final TextView[] keySum = new TextView[1];
@@ -140,6 +145,75 @@ public class SettingsActivity extends Activity {
                     : "No concedido · toca para permitirlo");
         }
         Updater.resumePending(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        NasLibrary.listeners.remove(nasListener);
+        super.onDestroy();
+    }
+
+    // ------------------------------------------------------------ bibliotecas del NAS
+
+    private LinearLayout nasCard;
+    private final Runnable nasListener = this::buildNas;
+
+    /** Rellena la tarjeta con las carpetas del NAS (se lee la base de datos en segundo plano). */
+    private void buildNas() {
+        final android.os.Handler h = new android.os.Handler(getMainLooper());
+        new Thread(() -> {
+            final java.util.List<Db.NasLib> libs = Db.get(this).nasLibs();
+            h.post(() -> {
+                if (isFinishing() || nasCard == null) return;
+                LinearLayout saved = currentCard;
+                currentCard = nasCard;
+                nasCard.removeAllViews();
+                action("Buscar bibliotecas en el NAS",
+                        "Encuentra carpetas como Películas, Movies, Series o TV en tus equipos de Red local",
+                        v -> NasLibrary.find(this));
+                for (final Db.NasLib l : libs) {
+                    action(l.name, nasSummary(l), v -> nasMenu(l));
+                }
+                if (!libs.isEmpty()) {
+                    action("Re-escanear todas", NasLibrary.isScanning() ? "Escaneando…"
+                            : "Se hace solo al abrir la app, como mucho cada 6 horas", v -> {
+                        NasLibrary.scanStale(this, true);
+                        Toast.makeText(this, "Escaneando el NAS…", Toast.LENGTH_SHORT).show();
+                    });
+                } else {
+                    action("Añadir una carpeta a mano", "En Red local (SMB), mantén pulsada una carpeta y elige "
+                            + "«Añadir a Películas» o «Añadir a Series»", null);
+                }
+                currentCard = saved;
+            });
+        }).start();
+    }
+
+    private String nasSummary(Db.NasLib l) {
+        String kind = l.kind == NameParser.MOVIE ? "Películas" : "Series";
+        if (l.lastScan == 0) return kind + " · escaneando…";
+        String when = android.text.format.DateUtils.getRelativeTimeSpanString(l.lastScan,
+                System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
+        String s = kind + " · " + l.count + (l.count == 1 ? " vídeo" : " vídeos") + " · " + when;
+        if (l.error != null) s += "\n" + l.error + " (se muestran atenuados)";
+        return s;
+    }
+
+    private void nasMenu(final Db.NasLib l) {
+        final boolean movie = l.kind == NameParser.MOVIE;
+        new AlertDialog.Builder(this).setTitle(l.name)
+                .setItems(new String[]{"Re-escanear ahora", movie ? "Cambiar a Series" : "Cambiar a Películas",
+                        "Quitar de la biblioteca"}, (d, w) -> {
+                    if (w == 0) {
+                        Toast.makeText(this, "Escaneando «" + l.name + "»…", Toast.LENGTH_SHORT).show();
+                        NasLibrary.scanOne(this, l.id, err -> Toast.makeText(this,
+                                err != null ? err : "«" + l.name + "» actualizada", Toast.LENGTH_SHORT).show());
+                    } else if (w == 1) {
+                        NasLibrary.add(this, l.url, l.name, movie ? NameParser.EPISODE : NameParser.MOVIE);
+                    } else {
+                        NasLibrary.remove(this, l);
+                    }
+                }).show();
     }
 
     private static final int REQ_EXPORT = 41, REQ_IMPORT = 42;

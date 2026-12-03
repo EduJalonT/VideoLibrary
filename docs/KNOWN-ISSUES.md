@@ -1,6 +1,12 @@
 # Problemas conocidos
 
-Versión 8.0.
+Versión 8.1.
+
+## Bibliotecas del NAS
+
+- El primer escaneo de una carpeta grande puede tardar varios minutos (SMB lista carpeta a carpeta).
+- Por SMB no se conoce la duración: las películas se reconocen solo por el nombre y la carpeta.
+- Sin clave de TMDb, la miniatura es un fotograma que se pide al NAS la primera vez (luego queda en caché).
 
 ## Reproducción
 

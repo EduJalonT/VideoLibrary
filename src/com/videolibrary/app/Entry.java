@@ -40,6 +40,7 @@ final class Entry {
     String extra;
     String extra2;
     Object obj;
+    boolean dim;        // vídeo del NAS sin conexión: se muestra atenuado
 
     Entry(int type, String title, String key) {
         this.type = type;

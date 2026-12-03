@@ -11,6 +11,34 @@ El teléfono y los equipos tienen que estar en la **misma red Wi-Fi**.
 
 Funciona con Windows, macOS, Linux (Samba) y NAS como WD My Cloud o Synology. Usa SMB 2 o 3.
 
+## Películas y series del NAS en la biblioteca
+
+Las carpetas del NAS pueden formar parte de **Películas** y **Series**, como las bibliotecas de Plex:
+
+- **A mano:** en **Red local (SMB)**, mantén pulsada una carpeta y elige **Añadir a Películas** o
+  **Añadir a Series**.
+- **Automático:** **Red local (SMB) → Buscar bibliotecas en el NAS** (o en Ajustes). Mira los primeros
+  niveles de cada recurso compartido de tus equipos guardados y propone las carpetas llamadas Películas,
+  Movies, Cine, Series, TV Shows… Marcas las que quieras añadir. No recorre el NAS entero.
+
+La app recorre la carpeta en segundo plano (hasta 8 niveles) y guarda un índice. Se salta las carpetas
+`Sample`, `Extras`, `Trailers`, `@eaDir` o `#recycle`, y los vídeos de menos de 20 MB.
+
+Nombres que entiende:
+
+| Biblioteca | Ejemplos |
+|---|---|
+| Películas | `Avatar (2009).mkv` · `Avatar (2009)/película.mkv` · `Avatar.2009.1080p/…` · sin año: `Inception.mkv` |
+| Series | `Breaking Bad/Season 1/S01E02.mkv` · `La Casa de Papel/Temporada 1/Capitulo 3.mp4` · `Serie 1x03.mkv` |
+
+En las series manda el nombre de la carpeta de la serie. Por SMB no se sabe la duración, así que la
+miniatura es el póster de TMDb (si tienes clave) o un fotograma del vídeo.
+
+**Mantenimiento:** se vuelve a escanear al abrir la app (como mucho cada 6 horas) y con **Re-escanear**
+en el menú lateral. En **Ajustes → Bibliotecas del NAS** ves cada carpeta con su número de vídeos y
+la fecha del último escaneo, y puedes re-escanearla, cambiarla de tipo o quitarla (no se borra nada
+del NAS). Si el NAS no responde, se conserva el índice y sus vídeos salen atenuados.
+
 ## Servidores UPnP/DLNA
 
 1. Menú lateral → **Servidores (UPnP/DLNA)**.

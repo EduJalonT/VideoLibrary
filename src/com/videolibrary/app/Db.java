@@ -22,7 +22,7 @@ final class Db extends SQLiteOpenHelper {
     }
 
     private Db(Context c) {
-        super(c, "library.db", null, 2);
+        super(c, "library.db", null, 3);
     }
 
     @Override
@@ -34,11 +34,133 @@ final class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE shortcuts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, kind TEXT,"
                 + " location TEXT, object_id TEXT, created INTEGER)");
         createSmb(db);
+        createNas(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
         if (oldV < 2) createSmb(db);
+        if (oldV < 3) createNas(db);
+    }
+
+    /** Bibliotecas del NAS (carpetas SMB de películas o series) y el índice de sus vídeos. */
+    private static void createNas(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS nas_libs (id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT UNIQUE,"
+                + " name TEXT, kind INTEGER, last_scan INTEGER DEFAULT 0, count INTEGER DEFAULT 0, error TEXT)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS nas_items (url TEXT PRIMARY KEY, lib_id INTEGER, name TEXT,"
+                + " rel TEXT, size INTEGER, date INTEGER)");
+    }
+
+    // ------------------------------------------------------------ bibliotecas del NAS
+
+    static final class NasLib {
+        long id;
+        String url, name, error;
+        int kind; // NameParser.MOVIE o NameParser.EPISODE
+        long lastScan;
+        int count;
+    }
+
+    static final class NasItem {
+        String url, name, rel;
+        long libId, size, date;
+    }
+
+    synchronized List<NasLib> nasLibs() {
+        List<NasLib> out = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id,url,name,kind,last_scan,count,error FROM nas_libs ORDER BY name COLLATE NOCASE", null)) {
+            while (c.moveToNext()) {
+                NasLib l = new NasLib();
+                l.id = c.getLong(0);
+                l.url = c.getString(1);
+                l.name = c.getString(2);
+                l.kind = c.getInt(3);
+                l.lastScan = c.getLong(4);
+                l.count = c.getInt(5);
+                l.error = c.getString(6);
+                out.add(l);
+            }
+        }
+        return out;
+    }
+
+    /** Añade una carpeta como biblioteca (o cambia su tipo si ya estaba). Devuelve su id. */
+    synchronized long addNasLib(String url, String name, int kind) {
+        SQLiteDatabase w = getWritableDatabase();
+        try (Cursor c = w.rawQuery("SELECT id FROM nas_libs WHERE url=?", new String[]{url})) {
+            if (c.moveToFirst()) {
+                long id = c.getLong(0);
+                ContentValues cv = new ContentValues();
+                cv.put("kind", kind);
+                cv.put("name", name);
+                w.update("nas_libs", cv, "id=?", new String[]{String.valueOf(id)});
+                return id;
+            }
+        }
+        ContentValues cv = new ContentValues();
+        cv.put("url", url);
+        cv.put("name", name);
+        cv.put("kind", kind);
+        return w.insert("nas_libs", null, cv);
+    }
+
+    synchronized void deleteNasLib(long id) {
+        SQLiteDatabase w = getWritableDatabase();
+        w.delete("nas_items", "lib_id=?", new String[]{String.valueOf(id)});
+        w.delete("nas_libs", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    /** Sustituye el índice de una biblioteca por lo encontrado en el último escaneo. */
+    synchronized void replaceNasItems(long libId, List<NasItem> items) {
+        SQLiteDatabase w = getWritableDatabase();
+        w.beginTransaction();
+        try {
+            w.delete("nas_items", "lib_id=?", new String[]{String.valueOf(libId)});
+            for (NasItem it : items) {
+                ContentValues cv = new ContentValues();
+                cv.put("url", it.url);
+                cv.put("lib_id", libId);
+                cv.put("name", it.name);
+                cv.put("rel", it.rel);
+                cv.put("size", it.size);
+                cv.put("date", it.date);
+                w.insertWithOnConflict("nas_items", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+            }
+            ContentValues cv = new ContentValues();
+            cv.put("last_scan", System.currentTimeMillis());
+            cv.put("count", items.size());
+            cv.putNull("error");
+            w.update("nas_libs", cv, "id=?", new String[]{String.valueOf(libId)});
+            w.setTransactionSuccessful();
+        } finally {
+            w.endTransaction();
+        }
+    }
+
+    /** El NAS no respondió: se conserva el índice anterior y se anota el error. */
+    synchronized void setNasError(long libId, String error) {
+        ContentValues cv = new ContentValues();
+        cv.put("error", error);
+        cv.put("last_scan", System.currentTimeMillis());
+        getWritableDatabase().update("nas_libs", cv, "id=?", new String[]{String.valueOf(libId)});
+    }
+
+    synchronized List<NasItem> nasItems() {
+        List<NasItem> out = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT url,lib_id,name,rel,size,date FROM nas_items", null)) {
+            while (c.moveToNext()) {
+                NasItem it = new NasItem();
+                it.url = c.getString(0);
+                it.libId = c.getLong(1);
+                it.name = c.getString(2);
+                it.rel = c.getString(3);
+                it.size = c.getLong(4);
+                it.date = c.getLong(5);
+                out.add(it);
+            }
+        }
+        return out;
     }
 
     private static void createSmb(SQLiteDatabase db) {
@@ -121,6 +243,7 @@ final class Db extends SQLiteOpenHelper {
         root.put("playlist_items", dump(r, "SELECT playlist_id,uri,title,pos,extra FROM playlist_items"));
         root.put("shortcuts", dump(r, "SELECT name,kind,location,object_id,created FROM shortcuts"));
         root.put("smb_servers", dump(r, "SELECT name,host,domain,user,guest FROM smb_servers"));
+        root.put("nas_libs", dump(r, "SELECT url,name,kind FROM nas_libs"));
         return root;
     }
 
@@ -224,6 +347,15 @@ final class Db extends SQLiteOpenHelper {
                 cv.put("guest", o.optLong("guest"));
                 w.insert("smb_servers", null, cv);
                 n++;
+            }
+            a = root.optJSONArray("nas_libs");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                ContentValues cv = new ContentValues();
+                cv.put("url", o.getString("url"));
+                cv.put("name", o.optString("name"));
+                cv.put("kind", o.optLong("kind"));
+                if (w.insertWithOnConflict("nas_libs", null, cv, SQLiteDatabase.CONFLICT_IGNORE) != -1) n++;
             }
             w.setTransactionSuccessful();
         } finally {

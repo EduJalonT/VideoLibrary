@@ -7,7 +7,7 @@ Reproductor y biblioteca de vídeos para teléfonos y tablets con **Android 13 o
 que tengas en el NAS por **SMB** o **UPnP/DLNA** (Plex incluido) y lo envía a la TV con **Chromecast**.
 Además, puede seguir sonando con la pantalla apagada.
 
-> Versión **8.0**. Probada en un Galaxy A34 5G (Android 14). El diseño de tablet se ha probado
+> Versión **8.1**. Probada en un Galaxy A34 5G (Android 14). El diseño de tablet se ha probado
 > simulando la pantalla de una Galaxy Tab S6 Lite en el mismo teléfono. Consulta
 > [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) antes de instalarla.
 >
@@ -38,6 +38,7 @@ Los vídeos de las capturas son los tráilers de *Big Buck Bunny* y *Sintel*, de
 | Modo audio | Botón de auriculares en el reproductor. La pantalla queda en negro, el vídeo deja de decodificarse para ahorrar batería y el sonido sigue con la pantalla apagada. Los controles están en la notificación y en la pantalla de bloqueo |
 | Segundo plano | **Ajustes → Seguir oyendo en segundo plano**: al salir de la app el audio continúa |
 | Enviar a la TV | Botón de enviar en el reproductor. Busca Chromecast y TV con Google TV en la misma Wi-Fi y manda el vídeo, también desde el NAS. Desde el móvil se puede pausar, avanzar y dejar de enviar. Usa el protocolo Cast v2 directamente, sin el SDK de Google |
+| Películas y series del NAS | Como en Plex: en **Red local (SMB)** mantén pulsada una carpeta y elige **Añadir a Películas** o **Añadir a Series**, o usa **Buscar bibliotecas en el NAS**, que propone las carpetas llamadas Películas, Movies, Series, TV… La app las recorre en segundo plano y mezcla sus vídeos con los del teléfono, con pósters y reanudar. Entiende `Película (2010).mkv`, `Película (2010)/archivo.mkv` y `Serie/Temporada 1/…`. Se vuelven a escanear al abrir la app (como mucho cada 6 horas) y con **Re-escanear**; se gestionan en **Ajustes → Bibliotecas del NAS**. Si el NAS está apagado, sus vídeos salen atenuados |
 | Red local (SMB) | Menú lateral → **Red local (SMB)**. Encuentra los equipos de la red o permite añadirlos por nombre o IP. Las contraseñas se cifran con Android Keystore |
 | Servidores (UPnP/DLNA) | Menú lateral → **Servidores (UPnP/DLNA)**. Muestra los servidores DLNA de la red, Plex incluido (con DLNA activado), con sus carátulas. Si uno no aparece, se puede añadir por IP |
 | Descargar al teléfono | Mantén pulsado un vídeo del NAS o de un servidor DLNA y elige **⋮ → Descargar al teléfono**. Se guarda en `Películas/Vídeo`, con el progreso y un botón para cancelar en la notificación |

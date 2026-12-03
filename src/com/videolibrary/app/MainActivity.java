@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
             K_UPNP_DIR = 13, K_SHORTCUTS = 14, K_SMB = 15, K_SMB_DIR = 16;
 
     private static final String SAMSUNG_PLAYER = "com.samsung.android.video";
-    private static final Set<String> VIDEO_EXT = new HashSet<>(Arrays.asList("mp4", "mkv", "avi", "mov", "webm",
+    static final Set<String> VIDEO_EXT = new HashSet<>(Arrays.asList("mp4", "mkv", "avi", "mov", "webm",
             "3gp", "m4v", "ts", "m2ts", "mts", "wmv", "flv", "mpg", "mpeg", "ogv", "vob", "divx", "rmvb", "3g2"));
 
     static final class Screen {
@@ -134,6 +134,9 @@ public class MainActivity extends Activity {
     private boolean privateUnlocked, launchingPlayer;
     private Map<String, VideoItem> byUri = new HashMap<>();
     private Map<Long, NameParser.Info> infos = new HashMap<>();
+    /** Vídeos de las bibliotecas del NAS, ya clasificados. */
+    private List<NasLibrary.Media> nas = new ArrayList<>();
+    private final Runnable nasListener = () -> reloadLibrary(false);
     private Map<String, Db.Progress> progress = new HashMap<>();
     private boolean libraryLoaded;
     private int cMovies, cSeries, cAll, cAdded, cUnindexed;
@@ -199,6 +202,14 @@ public class MainActivity extends Activity {
         if (hasMediaPermission()) reloadLibrary(true);
         else askPermission();
         if (savedInstanceState == null) Updater.autoCheck(this);
+        NasLibrary.listeners.add(nasListener);
+        if (savedInstanceState == null) NasLibrary.scanStale(this, false);
+    }
+
+    @Override
+    protected void onDestroy() {
+        NasLibrary.listeners.remove(nasListener);
+        super.onDestroy();
     }
 
     @Override
@@ -687,8 +698,10 @@ public class MainActivity extends Activity {
                 inf.put(v.id, NameParser.parse(v.name, v.durationMs, v.relPath));
             }
             final Map<String, Db.Progress> prog = db.allProgress();
+            final List<NasLibrary.Media> nm = NasLibrary.load(this);
             main.post(() -> {
                 allRaw = list;
+                nas = nm;
                 applyLock();
                 byUri = map;
                 infos = inf;
@@ -793,7 +806,27 @@ public class MainActivity extends Activity {
             else shows.add(i.title.toLowerCase(Locale.ROOT));
             if (v.addedMs >= since) cAdded++;
         }
+        for (NasLibrary.Media m : nas) {
+            if (m.info.kind == NameParser.MOVIE) cMovies++;
+            else if (m.info.kind == NameParser.EPISODE) shows.add(m.info.title.toLowerCase(Locale.ROOT));
+        }
         cSeries = shows.size();
+    }
+
+    /** Entrada de un vídeo del NAS (se reproduce por SMB, como los de Red local). */
+    private Entry nasEntry(NasLibrary.Media m) {
+        Entry e = new Entry(Entry.SMB_FILE, m.item.name, m.item.url);
+        e.icon = R.drawable.ic_lan;
+        e.thumbPath = m.item.url;
+        e.size = m.item.size;
+        e.date = m.item.date;
+        e.dim = m.offline;
+        return e;
+    }
+
+    private String nasSubtitle(NasLibrary.Media m) {
+        return m.item.name + "\n" + (m.offline ? "NAS sin conexión" : Formatter.formatShortFileSize(this, m.item.size))
+                + "  ·  " + m.libName;
     }
 
     // ================================================================ construcción de entradas
@@ -854,6 +887,15 @@ public class MainActivity extends Activity {
                     e.posterUrl = poster(i.title, i.year, false);
                     out.add(e);
                 }
+                for (NasLibrary.Media m : nas) {
+                    NameParser.Info i = m.info;
+                    if (i.kind != NameParser.MOVIE) continue;
+                    Entry e = nasEntry(m);
+                    e.title = i.title + (i.year > 0 ? " (" + i.year + ")" : "");
+                    e.subtitle = nasSubtitle(m);
+                    e.posterUrl = poster(i.title, i.year, false);
+                    out.add(e);
+                }
                 break;
             case K_SERIES: {
                 Map<String, Entry> shows = new LinkedHashMap<>();
@@ -880,6 +922,31 @@ public class MainActivity extends Activity {
                         fe[0] = i.season;
                         fe[1] = i.episode;
                         sh.thumbId = v.id;
+                    }
+                }
+                for (NasLibrary.Media m : nas) {
+                    NameParser.Info i = m.info;
+                    if (i.kind != NameParser.EPISODE) continue;
+                    String key = i.title.toLowerCase(Locale.ROOT);
+                    Entry sh = shows.get(key);
+                    if (sh == null) {
+                        sh = new Entry(Entry.SHOW, i.title, key);
+                        sh.icon = R.drawable.ic_tv;
+                        shows.put(key, sh);
+                        seasons.put(key, new TreeSet<>());
+                        firstEp.put(key, new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE});
+                        sh.dim = true;
+                    }
+                    if (!m.offline) sh.dim = false;
+                    sh.count++;
+                    sh.size = sh.count;
+                    sh.date = Math.max(sh.date, m.item.date);
+                    seasons.get(key).add(i.season);
+                    int[] fe = firstEp.get(key);
+                    if (sh.thumbId < 0 && (i.season < fe[0] || (i.season == fe[0] && i.episode < fe[1]))) {
+                        fe[0] = i.season;
+                        fe[1] = i.episode;
+                        sh.thumbPath = m.item.url;
                     }
                 }
                 for (Map.Entry<String, Entry> me : shows.entrySet()) {
@@ -913,6 +980,25 @@ public class MainActivity extends Activity {
                         se.thumbId = v.id;
                     }
                 }
+                for (NasLibrary.Media m : nas) {
+                    NameParser.Info i = m.info;
+                    if (i.kind != NameParser.EPISODE || !i.title.toLowerCase(Locale.ROOT).equals(s.arg)) continue;
+                    Entry se = map.get(i.season);
+                    if (se == null) {
+                        se = new Entry(Entry.SEASON, i.season > 0 ? "Temporada " + i.season : "Especiales",
+                                String.valueOf(i.season));
+                        se.icon = R.drawable.ic_tv;
+                        se.date = Integer.MAX_VALUE;
+                        se.dim = true;
+                        map.put(i.season, se);
+                    }
+                    if (!m.offline) se.dim = false;
+                    se.count++;
+                    if (se.thumbId < 0 && i.episode < se.date) {
+                        se.date = i.episode;
+                        se.thumbPath = m.item.url;
+                    }
+                }
                 for (Entry se : map.values()) {
                     se.subtitle = plural(se.count, "episodio", "episodios");
                     out.add(se);
@@ -928,16 +1014,29 @@ public class MainActivity extends Activity {
                     if (s.arg2 != null && !String.valueOf(i.season).equals(s.arg2)) continue;
                     eps.add(new Object[]{i, v});
                 }
+                for (NasLibrary.Media m : nas) {
+                    NameParser.Info i = m.info;
+                    if (i.kind != NameParser.EPISODE || !i.title.toLowerCase(Locale.ROOT).equals(s.arg)) continue;
+                    if (s.arg2 != null && !String.valueOf(i.season).equals(s.arg2)) continue;
+                    eps.add(new Object[]{i, m});
+                }
                 Collections.sort(eps, (a, b) -> {
                     NameParser.Info x = (NameParser.Info) a[0], y = (NameParser.Info) b[0];
                     return x.season != y.season ? Integer.compare(x.season, y.season) : Integer.compare(x.episode, y.episode);
                 });
                 for (Object[] o : eps) {
                     NameParser.Info i = (NameParser.Info) o[0];
-                    VideoItem v = (VideoItem) o[1];
-                    Entry e = videoEntry(v, false);
+                    Entry e;
+                    if (o[1] instanceof VideoItem) {
+                        VideoItem v = (VideoItem) o[1];
+                        e = videoEntry(v, false);
+                        e.subtitle = v.name + "\n" + Formatter.formatShortFileSize(this, v.size);
+                    } else {
+                        NasLibrary.Media m = (NasLibrary.Media) o[1];
+                        e = nasEntry(m);
+                        e.subtitle = nasSubtitle(m);
+                    }
                     e.title = (s.arg2 == null ? "T" + i.season + " · " : "") + "Episodio " + i.episode;
-                    e.subtitle = v.name + "\n" + Formatter.formatShortFileSize(this, v.size);
                     out.add(e);
                 }
                 break;
@@ -1162,6 +1261,11 @@ public class MainActivity extends Activity {
                 add.icon = R.drawable.ic_add;
                 add.subtitle = "Por nombre o IP: PC con Windows, Mac, NAS, router con disco…";
                 out.add(add);
+                Entry find = new Entry(Entry.ACTION, "Buscar bibliotecas en el NAS", "nas_find");
+                find.icon = R.drawable.ic_movie;
+                find.subtitle = "Añade tus carpetas de películas y series a la biblioteca. "
+                        + "También: mantén pulsada una carpeta";
+                out.add(find);
                 break;
             }
             case K_SMB_DIR: {
@@ -1643,6 +1747,7 @@ public class MainActivity extends Activity {
                 if ("upnp_add".equals(e.key)) addUpnpServer();
                 else if ("smb_add".equals(e.key))
                     editSmbServer(null, "", false, srv -> openSmbServer(srv.name, srv.rootUrl()));
+                else if ("nas_find".equals(e.key)) NasLibrary.find(this);
                 else newPlaylist(null);
                 return;
             case Entry.SMB_SERVER:
@@ -1728,6 +1833,10 @@ public class MainActivity extends Activity {
                                     main.post(() -> render(false));
                                 }));
                     }).show();
+            return true;
+        }
+        if (e.type == Entry.SMB_DIR) {
+            NasLibrary.askAdd(this, e.key, e.title);
             return true;
         }
         if (e.type == Entry.FOLDER) {
@@ -2272,6 +2381,7 @@ public class MainActivity extends Activity {
             }
         }));
         main.postDelayed(() -> reloadLibrary(false), 4000);
+        NasLibrary.scanStale(this, true);
     }
 
     private void showHelp() {
@@ -2288,6 +2398,9 @@ public class MainActivity extends Activity {
                 + "bloqueo de pantalla y ventana flotante.\n\n"
                 + "Red y archivos\n"
                 + "• Almacenamiento necesita «Acceso a todos los archivos».\n"
+                + "• Películas y series del NAS: en Red local (SMB) mantén pulsada una carpeta y elige «Añadir a "
+                + "Películas» o «Añadir a Series», o usa «Buscar bibliotecas en el NAS». Se escanean solas cada "
+                + "pocas horas; si el NAS está apagado, salen atenuadas.\n"
                 + "• Servidores multimedia (UPnP/DLNA): Plex, Jellyfin, Kodi, Windows Media, NAS… en la misma Wi‑Fi.\n"
                 + "• Guarda carpetas con la estrella para encontrarlas en «Accesos directos de red».";
         new AlertDialog.Builder(this).setTitle("Ayuda").setMessage(text).setPositiveButton("Entendido", null).show();
@@ -2432,6 +2545,7 @@ public class MainActivity extends Activity {
             check.setVisibility(isSel ? View.VISIBLE : View.GONE);
             v.setBackgroundResource(isSel ? R.drawable.bg_card_selected : R.drawable.bg_card);
             thumb.setAlpha(!selected.isEmpty() && !isSel ? 0.7f : 1f);
+            v.setAlpha(e.dim ? 0.45f : 1f);
             return v;
         }
     }
